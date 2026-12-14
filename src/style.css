@@ -1,16 +1,17 @@
 :root {
-  --bg: #fbfaf8;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --sidebar: #f3f1ec;
-  --sunken: #f0eee9;
-  --line: #e4e0d8;
-  --line-strong: #d3cec4;
-  --text: #22201c;
-  --muted: #77726a;
-  --accent: #c2410c;
-  --accent-hover: #a5370a;
-  --accent-soft: #fdeee4;
-  --danger: #b42318;
+  --sidebar: #f1f5f9;
+  --sunken: #eef2f6;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #e0f2ef;
+  --danger: #b91c1c;
+  --urgent: #dc2626;
   --radius: 8px;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -72,7 +73,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); outline
 .field { display: grid; gap: .3rem; margin-bottom: .9rem; }
 .field label { font-weight: 550; font-size: .85rem; }
 .field small { font-size: .78rem; }
-.form-error { margin: 0 0 .9rem; padding: .5rem .7rem; border-radius: 6px; background: #fdecea; color: var(--danger); font-size: .85rem; }
+.form-error { margin: 0 0 .9rem; padding: .5rem .7rem; border-radius: 6px; background: #fef2f2; color: var(--danger); font-size: .85rem; }
 
 /* ---------------- sign-in page ---------------- */
 
@@ -81,7 +82,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); outline
 .auth-logo { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.1rem; margin-bottom: 1.5rem; }
 .auth-wrap h1 { font-size: 1.4rem; }
 .auth-wrap > .muted { margin: .3rem 0 1.5rem; }
-.auth-card { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; box-shadow: 0 8px 24px -16px rgba(34, 32, 28, .3); }
+.auth-card { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; box-shadow: 0 8px 24px -16px rgba(15, 23, 42, .3); }
+.btn-google { justify-content: center; gap: .6rem; padding: .55rem 1rem; }
+.divider { display: flex; align-items: center; gap: .75rem; margin: 1.1rem 0; color: var(--muted); font-size: .8rem; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .auth-switch { margin-top: 1.25rem; color: var(--muted); }
 
 /* ---------------- app layout ---------------- */
@@ -155,7 +159,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); outline
 .prio i { width: 3px; background: var(--line-strong); border-radius: 1px; }
 .prio i:nth-child(1) { height: 5px; } .prio i:nth-child(2) { height: 8px; } .prio i:nth-child(3) { height: 11px; }
 .prio i.on { background: var(--text); }
-.prio-urgent { width: 14px; height: 14px; justify-content: center; align-items: center; background: var(--accent); color: #fff; font: 700 10px/1 system-ui; border-radius: 3px; }
+.prio-urgent { width: 14px; height: 14px; justify-content: center; align-items: center; background: var(--urgent); color: #fff; font: 700 10px/1 system-ui; border-radius: 3px; }
 
 .label { display: inline-block; padding: 0 .45rem; border-radius: 99px; font-size: .72rem; font-weight: 550; line-height: 1.6; border: 1px solid transparent; }
 .label-bug { background: #fde8e8; color: #b42318; }
@@ -185,7 +189,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); outline
   width: min(540px, 100vw);
   display: flex; flex-direction: column;
   background: var(--surface); border-left: 1px solid var(--line);
-  box-shadow: -12px 0 30px -18px rgba(34, 32, 28, .35);
+  box-shadow: -12px 0 30px -18px rgba(15, 23, 42, .35);
   animation: slide-in .16s ease-out;
 }
 @keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
@@ -218,7 +222,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); outline
 /* ---------------- dialogs ---------------- */
 
 dialog { width: min(520px, calc(100vw - 2rem)); padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35); }
-dialog::backdrop { background: rgba(34, 32, 28, .35); }
+dialog::backdrop { background: rgba(15, 23, 42, .35); }
 dialog p.muted { margin: -.4rem 0 1rem; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
 .field-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .9rem; }

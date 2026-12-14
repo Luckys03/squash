@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, onAuthStateChanged,
+  GoogleAuthProvider, signInWithPopup, signInWithRedirect,
 } from "firebase/auth";
 import { auth } from "./firebase.js";
 import { friendlyError } from "./util.js";
@@ -11,6 +12,7 @@ const submit = document.querySelector("#auth-submit");
 const errorBox = document.querySelector("#auth-error");
 const switchText = document.querySelector("#switch-text");
 const switchButton = document.querySelector("#switch-mode");
+const googleButton = document.querySelector("#google-signin");
 
 let registering = false;
 let busy = false;
@@ -62,5 +64,25 @@ form.addEventListener("submit", async (event) => {
     showError(friendlyError(error));
     busy = false;
     submit.disabled = false;
+  }
+});
+
+// Google sign-in: a popup, falling back to a full-page redirect if the browser blocks popups.
+googleButton.addEventListener("click", async () => {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  busy = true;
+  googleButton.disabled = true;
+  showError("");
+  try {
+    await signInWithPopup(auth, provider);
+    window.location.replace("/");
+  } catch (error) {
+    if (error.code === "auth/popup-blocked") return signInWithRedirect(auth, provider);
+    if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
+      showError(friendlyError(error));
+    }
+    busy = false;
+    googleButton.disabled = false;
   }
 });

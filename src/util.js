@@ -74,6 +74,8 @@ const ERRORS = {
   "auth/weak-password": "Choose a stronger password (at least 8 characters).",
   "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
   "auth/network-request-failed": "Network error. Check your connection.",
+  "auth/account-exists-with-different-credential": "This email already uses a password. Sign in with email and password instead.",
+  "auth/unauthorized-domain": "Google sign-in isn't allowed on this domain yet. Add it in Firebase → Authentication → Settings.",
   "permission-denied": "You don't have permission to do that.",
   "squash/bad-code": "No project uses that code. Check it and try again.",
 };
