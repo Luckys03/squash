@@ -5,3 +5,7 @@ dist/
 .firebase/
 .DS_Store
 firestore-debug.log
+
+# never commit service-account keys
+*firebase-adminsdk*.json
+serviceAccount*.json
