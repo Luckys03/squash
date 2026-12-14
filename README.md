@@ -7,14 +7,14 @@ Squash is a small issue tracker for project teams. You create a project, share i
 | Layer | Service | What it does |
 |---|---|---|
 | Frontend | **Netlify** | Builds the Vite app from GitHub and serves it on every push to `main` |
-| Backend: auth | **Firebase Authentication** | Email/password accounts |
+| Backend: auth | **Firebase Authentication** | Google sign-in and email/password accounts |
 | Backend: database | **Cloud Firestore** | Projects, issues, comments and history, with real-time listeners |
 | Backend: authorization | **Firestore Security Rules** (`firestore.rules`) | Server-side checks on every read/write |
 | Version control | **Git + GitHub** | Source history; Netlify deploys from the repository |
 
 ## Features
 
-- Email/password sign up and sign in
+- Sign in with Google, or with email and password
 - Projects with a short key (`WEB`), so issues are numbered `WEB-1`, `WEB-2`, …
 - Join a project with a 6-character code; no email invites needed
 - Kanban board (Backlog → Todo → In Progress → In Review → Done) with drag and drop
