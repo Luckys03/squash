@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Squash</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="app">
+  <aside class="sidebar">
+    <div class="side-logo">
+      <img src="/favicon.svg" alt="" width="22" height="22">
+      <span>Squash</span>
+    </div>
+
+    <div class="side-section">
+      <div class="side-heading">
+        <span>Projects</span>
+        <span class="side-actions">
+          <button type="button" class="icon-btn" data-open="join-dialog" title="Join with a code" aria-label="Join a project">⇥</button>
+          <button type="button" class="icon-btn" data-open="project-dialog" title="New project" aria-label="New project">+</button>
+        </span>
+      </div>
+      <nav id="project-list" class="project-list" aria-label="Projects"></nav>
+    </div>
+
+    <div class="side-foot">
+      <span id="me-avatar"></span>
+      <span id="me-name" class="me-name"></span>
+      <button id="logout" type="button" class="btn btn-ghost btn-small">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <p id="loading" class="loading">Loading…</p>
+
+    <!-- Shown when the user has no projects yet -->
+    <section id="welcome" class="welcome" hidden>
+      <h1>Welcome to Squash</h1>
+      <p class="muted">Issues live inside projects. Start one for your team, or join a teammate's project with their code.</p>
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-primary" data-open="project-dialog">Create a project</button>
+        <button type="button" class="btn" data-open="join-dialog">Join with a code</button>
+      </div>
+    </section>
+
+    <section id="project-view" hidden>
+      <header class="main-head">
+        <div class="title-group">
+          <span id="project-key" class="key-chip"></span>
+          <h1 id="project-name"></h1>
+          <span id="issue-total" class="muted"></span>
+        </div>
+        <div class="head-actions">
+          <div class="toggle" role="group" aria-label="Layout">
+            <button type="button" data-layout="board" aria-pressed="true">Board</button>
+            <button type="button" data-layout="list" aria-pressed="false">List</button>
+          </div>
+          <button type="button" class="btn btn-small" data-open="settings-dialog">Members</button>
+          <button type="button" class="btn btn-primary btn-small" data-open="issue-dialog">New issue <kbd>C</kbd></button>
+        </div>
+      </header>
+
+      <div class="filterbar">
+        <input id="search" type="search" placeholder="Filter issues…  ( / )" aria-label="Filter issues">
+        <select id="filter-assignee" aria-label="Assignee"></select>
+        <select id="filter-priority" aria-label="Priority"></select>
+        <select id="filter-label" aria-label="Label"></select>
+        <button id="clear-filters" type="button" class="link" hidden>Clear filters</button>
+      </div>
+
+      <div id="board" class="board"></div>
+      <div id="list" class="issue-list" hidden></div>
+    </section>
+  </main>
+
+  <!-- Issue detail panel -->
+  <aside id="panel" class="panel" aria-label="Issue details" hidden></aside>
+
+  <!-- New issue -->
+  <dialog id="issue-dialog">
+    <form id="issue-form" method="dialog">
+      <h2>New issue <span id="issue-dialog-key" class="muted"></span></h2>
+      <div class="field">
+        <label for="issue-title">Title</label>
+        <input id="issue-title" name="title" maxlength="140" required placeholder="Short summary of the bug or task">
+      </div>
+      <div class="field">
+        <label for="issue-description">Description</label>
+        <textarea id="issue-description" name="description" rows="5" maxlength="5000" placeholder="Steps to reproduce, expected vs. actual behaviour…"></textarea>
+      </div>
+      <div class="field-row">
+        <label>Status <select name="status" id="issue-status"></select></label>
+        <label>Priority <select name="priority" id="issue-priority"></select></label>
+        <label>Assignee <select name="assignee" id="issue-assignee"></select></label>
+      </div>
+      <fieldset class="label-picker">
+        <legend>Labels</legend>
+        <div id="issue-labels"></div>
+      </fieldset>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create issue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- New project -->
+  <dialog id="project-dialog">
+    <form id="project-form" method="dialog">
+      <h2>New project</h2>
+      <div class="field">
+        <label for="project-name-input">Project name</label>
+        <input id="project-name-input" name="name" maxlength="50" required placeholder="e.g. College Fest Website">
+      </div>
+      <div class="field">
+        <label for="project-key-input">Key</label>
+        <input id="project-key-input" name="key" maxlength="5" required placeholder="FEST" class="mono">
+        <small class="muted">2–5 capital letters. Issues will be numbered FEST-1, FEST-2, …</small>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Join project -->
+  <dialog id="join-dialog">
+    <form id="join-form" method="dialog">
+      <h2>Join a project</h2>
+      <p class="muted">Ask a teammate for the 6-character code shown under <strong>Members</strong>.</p>
+      <div class="field">
+        <label for="join-code">Join code</label>
+        <input id="join-code" name="code" maxlength="6" required placeholder="K7M2QX" class="mono code-input" autocomplete="off">
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Join</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Members / settings -->
+  <dialog id="settings-dialog">
+    <div class="settings">
+      <h2>Members</h2>
+      <p class="muted">Share this code with teammates so they can join.</p>
+      <div class="join-code-box">
+        <span id="settings-code" class="mono"></span>
+        <button id="copy-code" type="button" class="btn btn-small">Copy</button>
+      </div>
+      <ul id="member-list" class="member-list"></ul>
+      <form id="rename-form" class="rename" hidden>
+        <label for="rename-input">Project name</label>
+        <div class="inline">
+          <input id="rename-input" name="name" maxlength="50" required>
+          <button class="btn btn-small" type="submit">Rename</button>
+        </div>
+      </form>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

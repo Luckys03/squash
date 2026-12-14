@@ -1,0 +1,128 @@
+rules_version = '2';
+
+// Squash security rules. There is no custom server: these rules are the backend's
+// authorization layer and run on every read and write the browser makes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isText(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    function projectPath(projectId) {
+      return /databases/$(database)/documents/projects/$(projectId);
+    }
+
+    function isMember(projectId) {
+      return signedIn() && request.auth.uid in get(projectPath(projectId)).data.memberIds;
+    }
+
+    function isOwner(projectId) {
+      return signedIn() && get(projectPath(projectId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---------------- projects ----------------
+    match /projects/{projectId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.memberNames.keys().hasOnly([request.auth.uid])
+        && isText(request.resource.data.name, 2, 50)
+        && request.resource.data.key.matches('^[A-Z]{2,5}$')
+        && request.resource.data.issueCount == 0
+        && request.resource.data.joinCode.matches('^[A-Z0-9]{6}$');
+
+      allow update: if signedIn() && (
+        // Any member: bump the issue counter by exactly one (used when creating an issue).
+        (request.auth.uid in resource.data.memberIds
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['issueCount'])
+          && request.resource.data.issueCount == resource.data.issueCount + 1)
+        ||
+        // Someone with the join code: add only themselves to the member list.
+        (!(request.auth.uid in resource.data.memberIds)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'memberNames'])
+          && request.resource.data.memberIds.toSet().difference(resource.data.memberIds.toSet()) == [request.auth.uid].toSet()
+          && resource.data.memberIds.toSet().difference(request.resource.data.memberIds.toSet()).size() == 0
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([request.auth.uid]))
+        ||
+        // Owner: rename the project.
+        (resource.data.ownerId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && isText(request.resource.data.name, 2, 50))
+      );
+
+      allow delete: if false;
+
+      // ---------------- issues ----------------
+      match /issues/{issueId} {
+        function validIssue(data) {
+          return isText(data.title, 3, 140)
+            && data.description is string && data.description.size() <= 5000
+            && data.status in ['backlog', 'todo', 'in_progress', 'in_review', 'done']
+            && data.priority is int && data.priority >= 0 && data.priority <= 4
+            && data.labels is list && data.labels.size() <= 4
+            && data.labels.hasOnly(['bug', 'feature', 'improvement', 'docs'])
+            && (data.assigneeId == null || data.assigneeId in get(projectPath(projectId)).data.memberIds)
+            && data.updatedAt == request.time;
+        }
+
+        allow read: if isMember(projectId);
+
+        // The issue number must equal the project counter after this same transaction.
+        allow create: if isMember(projectId)
+          && validIssue(request.resource.data)
+          && request.resource.data.number == getAfter(projectPath(projectId)).data.issueCount
+          && issueId == string(request.resource.data.number)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if isMember(projectId)
+          && validIssue(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['title', 'description', 'status', 'priority', 'labels', 'assigneeId', 'updatedAt']);
+
+        allow delete: if isMember(projectId)
+          && (resource.data.createdBy == request.auth.uid || isOwner(projectId));
+
+        // ---------------- comments and history ----------------
+        match /activity/{activityId} {
+          allow read: if isMember(projectId);
+
+          allow create: if isMember(projectId)
+            && request.resource.data.authorId == request.auth.uid
+            && request.resource.data.kind in ['comment', 'event']
+            && isText(request.resource.data.body, 1, 2000)
+            && request.resource.data.createdAt == request.time;
+
+          // History is append-only. Comments can be removed by their author,
+          // and everything goes when the issue is deleted.
+          allow delete: if isMember(projectId) && (
+            (resource.data.kind == 'comment' && resource.data.authorId == request.auth.uid)
+            || isOwner(projectId)
+            || get(/databases/$(database)/documents/projects/$(projectId)/issues/$(issueId)).data.createdBy == request.auth.uid
+          );
+        }
+      }
+    }
+
+    // ---------------- join codes ----------------
+    // Maps a 6-character code to a project id. Only single lookups are allowed,
+    // so codes cannot be listed or guessed in bulk.
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['projectId'])
+        && getAfter(projectPath(request.resource.data.projectId)).data.ownerId == request.auth.uid
+        && getAfter(projectPath(request.resource.data.projectId)).data.joinCode == code;
+      allow update, delete: if false;
+    }
+  }
+}
