@@ -16,7 +16,7 @@ const CODE = "ABC234";
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: "demo-squash",
-    firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 },
+    firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8181 },
   });
 });
 after(() => env.cleanup());

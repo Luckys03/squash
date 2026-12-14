@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "emulators": "npx firebase-tools@15 emulators:start --project demo-squash",
-    "test:rules": "npx firebase-tools@15 emulators:exec --only firestore --project demo-squash \"node --test tests/\""
+    "test:rules": "npx firebase-tools@15 emulators:exec --only firestore --project demo-squash \"node --test tests/rules.test.js\""
   },
   "dependencies": {
     "firebase": "^13.5.0"
